@@ -1,5 +1,8 @@
 # Ink Tasks
 
+## M0.4a — Native assignment simulator
+Create/attach/publish mock Graph assignments from saved local activities, inspect status and recover lost responses. No actual Microsoft writes. See [M0.4a guide](docs/m0.4a-assignments.md).
+
 ## M0.3a — Microsoft discovery foundation
 Read-only Microsoft Graph client, MSAL sign-in adapter and class discovery simulator. Public deployment stays synthetic. See [setup and test guide](docs/m0.3a-microsoft.md) before enabling live diagnostics on an approved host.
 
