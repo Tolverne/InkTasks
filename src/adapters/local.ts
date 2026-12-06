@@ -11,7 +11,8 @@ export class LocalClassroom {
   private submissions = new Map<string,Submission>();
   private marking = new Map<string,Marking>();
   private notes = new Map<string,TeacherNotes>();
-  constructor(private readonly now: ()=>string = ()=>new Date().toISOString()) {}
+  private readonly now: ()=>string;
+  constructor(now: ()=>string = ()=>new Date().toISOString()) { this.now = now; }
   session(actor: Actor): ClassroomPort {
     if (!(actor.role==="teacher" && actor.id===demoTeacher.id) &&
         !(actor.role==="student" && students.some(s=>s.id===actor.id))) throw Error("Unknown demo actor");
