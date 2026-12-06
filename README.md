@@ -2,8 +2,11 @@
 
 A lightweight stylus-first assignment extension for Microsoft Teams classrooms.
 
+## M1.1 — Teacher activity editor
+Create, save, reopen, preview and locally publish synthetic activities with diagrams, marks and private marking notes. See [M1.1 authoring guide](docs/m1.1-authoring.md). Drafts and published snapshots are stored in browser IndexedDB; not synced or backed up. The Teams canvas test remains available below the editor.
+
 ## M0.2 — Teams canvas test
-React/TypeScript/Vite frontend, vector handwriting test, TeamsJS host integration, personal and configurable classroom tabs, installable manifest package and manual GitHub Pages deployment. No live authentication, Microsoft Graph calls, durable storage or native assignments. Synthetic work only.
+React/TypeScript/Vite frontend, vector handwriting test, TeamsJS host integration, personal and configurable classroom tabs, installable manifest package and manual GitHub Pages deployment. No live authentication, Microsoft Graph calls, cloud storage or native assignments. Synthetic work only.
 
 ### Run locally
 Node.js 22.16+ and npm:
