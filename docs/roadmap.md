@@ -1,0 +1,19 @@
+# Delivery roadmap
+
+Integration first: prove the native Teams lifecycle before investing in polishing screens.
+
+| Milestone | Acceptance gate |
+| --- | --- |
+| M0.1 Foundation | Repository, technical specification, typed model, replaceable adapter, synthetic workflow, test/build commands |
+| M0.2 Teams shell | Minimal test canvas with pointer capture, app manifest and icons, HTTPS deployment, app opens inside test Teams client; no real student data |
+| M0.3 Authentication | School IT approval, single-tenant Entra app, delegated Graph token, signed-in role and class discovery; no secrets in browser |
+| M0.4 Native assignment | Teacher creates draft, attaches Teams app resource, publishes, test student opens from ordinary Assignments list |
+| M0.5 Round trip | Isolated student ink storage, native submission, teacher grade, return feedback, Teams gradebook verification; validate unauthorized access fails |
+| M1.1 Authoring | Ordered questions, diagram upload above/on locked canvas, paper, points, optional private marking guidance |
+| M1.2 Answering | Stylus/mouse, pressure, eraser, undo, resize-safe ink, autosave and restore; explicit save error |
+| M1.3 Marking | Question-first and student-first navigation, progress, per-question grades/comments, complete total |
+| M1.4 Annotation | Independent teacher ink layer, feedback view, original work unchanged |
+| M1.5 Revisions | Native undo/resubmit/reassign reconciliation, feedback release, retry and multi-device conflict handling |
+| M2 Classroom pilot | School-approved deployment, accessibility/device tests, storage/privacy review, teacher/student acceptance |
+
+M0.5 is a go/no-go gate. If native resource launching or delegated storage is unavailable, document fallback and seek approval before changing product design.
