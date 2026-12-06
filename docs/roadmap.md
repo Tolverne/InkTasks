@@ -1,6 +1,6 @@
 # Delivery roadmap
 
-Integration first: prove the native Teams lifecycle before investing in polishing screens.
+Parallel development: M1.x synthetic application features can proceed while the EDU developer tenant is pending. M0.3–M0.5 native integration remains a mandatory gate before classroom use.
 
 | Milestone | Acceptance gate |
 | --- | --- |

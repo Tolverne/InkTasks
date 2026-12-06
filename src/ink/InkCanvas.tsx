@@ -1,11 +1,12 @@
 import { useEffect,useRef,useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
-import type { Stroke } from "../domain/models.ts";
+import type { Stroke,Question } from "../domain/models.ts";
 import { appendStroke,emptyHistory,normalizedPoint,redo,undo } from "./geometry.ts";
 import { renderInk } from "./render.ts";
 
-const W=800,H=400;
-export function InkCanvas(){
+interface CanvasProps { settings?:Question["canvas"]; background?:{url:string;alt:string}; compact?:boolean; }
+export function InkCanvas({settings,background,compact=false}:CanvasProps={}){
+  const W=settings?.width??800,H=settings?.height??400;
   const canvas=useRef<HTMLCanvasElement>(null);
   const history=useRef(emptyHistory());
   const active=useRef<{pointerId:number;stroke:Stroke}|null>(null);
@@ -30,7 +31,7 @@ export function InkCanvas(){
     const el=canvas.current;if(!el)return;
     const observer=new ResizeObserver(schedule);observer.observe(el);schedule();
     return()=>{observer.disconnect();if(raf.current!==null)cancelAnimationFrame(raf.current);raf.current=null;};
-  },[]);
+  },[W,H]);
   const point=(e:PointerEvent,el:HTMLCanvasElement)=>normalizedPoint(e.clientX,e.clientY,el.getBoundingClientRect(),e.pressure,e.pointerType);
   const down=(e:ReactPointerEvent<HTMLCanvasElement>)=>{
     if(active.current || (penOnly&&e.pointerType!=="pen") || (e.pointerType==="mouse"&&e.button!==0))return;
@@ -56,8 +57,8 @@ export function InkCanvas(){
     if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
     refresh();
   };
-  return <section className="ink-panel">
-    <div className="section-heading"><div><h2>Handwriting test</h2><p>Solve 3x + 7 = 22, or draw anything on the test canvas.</p></div><span className="tag">Synthetic activity</span></div>
+  return <section className={"ink-panel"+(compact?" compact":"")}>
+    {!compact&&<div className="section-heading"><div><h2>Handwriting test</h2><p>Solve 3x + 7 = 22, or draw anything on the test canvas.</p></div><span className="tag">Synthetic activity</span></div>}
     <div className="toolbar" role="group" aria-label="Drawing tools">
       <button disabled={drawing} aria-pressed={tool==="pen"} onClick={()=>setTool("pen")}>Pen</button>
       <button disabled={drawing} aria-pressed={tool==="eraser"} onClick={()=>setTool("eraser")}>Eraser</button>
@@ -68,10 +69,11 @@ export function InkCanvas(){
       <button disabled={drawing||!counts.strokes} onClick={()=>{history.current=emptyHistory();refresh();}}>Clear</button>
     </div>
     <div className="toolbar secondary">
-      <label>Paper <select value={paper} onChange={e=>setPaper(e.target.value as typeof paper)}><option value="grid">Squared</option><option value="lined">Lined</option><option value="blank">Blank</option></select></label>
+      {!settings&&<label>Paper <select value={paper} onChange={e=>setPaper(e.target.value as typeof paper)}><option value="grid">Squared</option><option value="lined">Lined</option><option value="blank">Blank</option></select></label>}
       <label><input type="checkbox" checked={penOnly} disabled={drawing} onChange={e=>setPenOnly(e.target.checked)}/> Stylus only (ignore touch and mouse)</label>
     </div>
-    <div className={"paper "+paper}>
+    <div className={"paper "+(settings?.paper??paper)} style={{aspectRatio:W+"/"+H}}>
+      {background&&<img className="canvas-background" src={background.url} alt={background.alt}/>}
       <canvas ref={canvas} aria-label="Handwriting test area. Use a pen, mouse or touch to draw." onPointerDown={down} onPointerMove={move} onPointerUp={e=>finish(e,true)} onPointerCancel={e=>finish(e,false)} onLostPointerCapture={e=>{if(active.current?.pointerId===e.pointerId){active.current=null;setDrawing(false);refresh();}}}/>
     </div>
     <div className="canvas-status" aria-live="polite"><span>Input: {input}</span><span>Strokes: {counts.strokes}</span><span>Temporary session — not submitted or saved</span></div>
