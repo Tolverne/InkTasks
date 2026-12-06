@@ -8,10 +8,10 @@ Parallel development: M1.x synthetic application features can proceed while the 
 | M0.2 Teams shell | Minimal test canvas with pointer capture, app manifest and icons, HTTPS deployment, app opens inside test Teams client; no real student data |
 | M0.3a Authentication architecture | Mock Graph discovery, single-tenant MSAL adapter and read-only diagnostic view; no credentials or live data in public demo |
 | M0.3b Live authentication | Approved test tenant, consent, actual Teams host installation and account/class checks |
-| M0.4a Mock assignments | Implement native assignment API adapter against mocked responses |
+| M0.4a Mock assignments | Mock draft, app resource, publish/assigned status, journal reconciliation and class-scoped mapping |
 | M0.5a Mock round trip | Design and test storage, submissions and grades against mocked responses |
-| M0.4 Native assignment | Teacher creates draft, attaches Teams app resource, publishes, test student opens from ordinary Assignments list |
-| M0.5 Round trip | Isolated student ink storage, native submission, teacher grade, return feedback, Teams gradebook verification; validate unauthorized access fails |
+| M0.4b Live native assignment | Teacher creates draft, attaches Teams app resource, publishes, test student opens from ordinary Assignments list |
+| M0.5b Live round trip | Isolated student ink storage, native submission, teacher grade, return feedback, Teams gradebook verification; validate unauthorized access fails |
 | M1.1 Authoring | Ordered questions, diagram upload above/on locked canvas, paper, points, optional private marking guidance |
 | M1.2 Answering | Stylus/mouse, pressure, eraser, undo, resize-safe ink, autosave and restore; explicit save error |
 | M1.3 Marking | Question-first and student-first navigation, progress, per-question grades/comments, complete total |

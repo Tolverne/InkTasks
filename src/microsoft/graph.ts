@@ -20,16 +20,24 @@ function record(value:unknown):Record<string,unknown>{
 export class GraphClient{
   private readonly token:TokenProvider;
   private readonly transport:typeof fetch;
-  constructor(token:TokenProvider,transport:typeof fetch=fetch){this.token=token;this.transport=transport;}
+  private readonly writes:boolean;
+  constructor(token:TokenProvider,transport:typeof fetch=fetch,writes=false){this.token=token;this.transport=transport;this.writes=writes;}
   async get(path:string,scopes:readonly string[],signal?:AbortSignal):Promise<unknown>{
+    return this.request("GET",path,scopes,undefined,signal);
+  }
+  async post(path:string,scopes:readonly string[],body?:unknown,signal?:AbortSignal):Promise<unknown>{
+    if(!this.writes)throw Error("Graph writes disabled");
+    return this.request("POST",path,scopes,body,signal);
+  }
+  private async request(method:"GET"|"POST",path:string,scopes:readonly string[],body?:unknown,signal?:AbortSignal):Promise<unknown>{
     const url=graphUrl(path); // validate before obtaining a bearer token
     const accessToken=await this.token(scopes);
     if(!accessToken)throw Error("Microsoft sign-in required.");
     const timeout=AbortSignal.timeout(20000);
     const combined=signal?AbortSignal.any([signal,timeout]):timeout;
-    const res=await this.transport(url.href,{method:"GET",headers:{Authorization:"Bearer "+accessToken,Accept:"application/json"},redirect:"error",cache:"no-store",credentials:"omit",signal:combined});
+    const res=await this.transport(url.href,{method,headers:{Authorization:"Bearer "+accessToken,Accept:"application/json",...(body===undefined?{}:{"Content-Type":"application/json"})},body:body===undefined?undefined:JSON.stringify(body),redirect:"error",cache:"no-store",credentials:"omit",signal:combined});
     if(!res.ok)throw new GraphError(res.status,res.headers.get("Retry-After"));
-    return res.json();
+    return res.status===204?undefined:res.json();
   }
   async list(path:string,scopes:readonly string[],signal?:AbortSignal):Promise<unknown[]>{
     const initial=graphUrl(path),seen=new Set<string>(),rows:unknown[]=[];
