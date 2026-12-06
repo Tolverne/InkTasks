@@ -2,29 +2,24 @@
 
 A lightweight stylus-first assignment extension for Microsoft Teams classrooms.
 
-## M0.1 — foundation
+## M0.2 — Teams canvas test
+React/TypeScript/Vite frontend, vector handwriting test, TeamsJS host integration, personal and configurable classroom tabs, installable manifest package and manual GitHub Pages deployment. No live authentication, Microsoft Graph calls, durable storage or native assignments. Synthetic work only.
 
-React + TypeScript frontend, framework-independent domain model, asynchronous classroom adapter contract, local synthetic classroom implementation and lifecycle tests. No live Microsoft 365 connection, student accounts, canvas UI or external storage yet.
-
-## Run locally
-
-Install Node.js 22.16+ and npm. From the repository root:
-
+### Run locally
+Node.js 22.16+ and npm:
 ```sh
 npm install
 npm test
-npm run typecheck
 npm run dev
 ```
+Open the URL printed by Vite. Draw on the sample canvas and try the M0.1 local workflow. Build with npm run build. To create the Teams package, run python scripts/package_teams.py after building (Python 3). Output: dist/InkTasks.zip.
 
-Open the URL printed by Vite. The foundation screen runs a synthetic publish → answer → submit → mark → return exercise. It is not a classroom-ready application. `npm run build` produces a static site in `dist/`; `npm run preview` previews it.
+### Deploy and install
+See [M0.2 installation and test checklist](docs/m0.2-installation.md). GitHub Pages must be configured to use GitHub Actions and the deployment workflow manually run on main. The URL is https://tolverne.github.io/InkTasks/ once deployment succeeds.
 
-Never enter real student data in this development build. The demo adapter is in-memory, intentionally not a security boundary.
-
-## Documentation
-
+### Project documentation
 - [Technical specification](docs/architecture.md)
 - [Roadmap and acceptance gates](docs/roadmap.md)
 - [Microsoft 365 integration plan](docs/teams-integration.md)
 
-No backend, SQL database, AI or PDF export is required for M0.1. Production hosting and authentication remain subject to school IT approval.
+M0.1 is the domain/adapter foundation. M0.2 adds a temporary canvas, not a finished classroom app. Never enter real student data in this development build.

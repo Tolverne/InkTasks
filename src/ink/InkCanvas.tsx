@@ -1,0 +1,79 @@
+import { useEffect,useRef,useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
+import type { Stroke } from "../domain/models.ts";
+import { appendStroke,emptyHistory,normalizedPoint,redo,undo } from "./geometry.ts";
+import { renderInk } from "./render.ts";
+
+const W=800,H=400;
+export function InkCanvas(){
+  const canvas=useRef<HTMLCanvasElement>(null);
+  const history=useRef(emptyHistory());
+  const active=useRef<{pointerId:number;stroke:Stroke}|null>(null);
+  const raf=useRef<number|null>(null);
+  const [tool,setTool]=useState<"pen"|"eraser">("pen");
+  const [color,setColor]=useState("#2454a5");
+  const [paper,setPaper]=useState<"grid"|"lined"|"blank">("grid");
+  const [penOnly,setPenOnly]=useState(false);
+  const [width,setWidth]=useState(3);
+  const [counts,setCounts]=useState({strokes:0,redo:0});
+  const [input,setInput]=useState("Not yet used");
+  const [drawing,setDrawing]=useState(false);
+  const draw=()=>{
+    if(canvas.current)renderInk(canvas.current,active.current?[...history.current.strokes,active.current.stroke]:history.current.strokes,W,H);
+  };
+  const schedule=()=>{
+    if(raf.current!==null)return;
+    raf.current=requestAnimationFrame(()=>{raf.current=null;draw();});
+  };
+  const refresh=()=>{setCounts({strokes:history.current.strokes.length,redo:history.current.redo.length});schedule();};
+  useEffect(()=>{
+    const el=canvas.current;if(!el)return;
+    const observer=new ResizeObserver(schedule);observer.observe(el);schedule();
+    return()=>{observer.disconnect();if(raf.current!==null)cancelAnimationFrame(raf.current);raf.current=null;};
+  },[]);
+  const point=(e:PointerEvent,el:HTMLCanvasElement)=>normalizedPoint(e.clientX,e.clientY,el.getBoundingClientRect(),e.pressure,e.pointerType);
+  const down=(e:ReactPointerEvent<HTMLCanvasElement>)=>{
+    if(active.current || (penOnly&&e.pointerType!=="pen") || (e.pointerType==="mouse"&&e.button!==0))return;
+    e.preventDefault();
+    const el=e.currentTarget;el.setPointerCapture(e.pointerId);
+    active.current={pointerId:e.pointerId,stroke:{id:crypto.randomUUID(),tool,color,width:tool==="eraser"?width*5:width,points:[point(e.nativeEvent,el)]}};
+    setDrawing(true);setInput(e.pointerType||"unknown");schedule();
+  };
+  const move=(e:ReactPointerEvent<HTMLCanvasElement>)=>{
+    if(active.current?.pointerId!==e.pointerId)return;
+    const native=e.nativeEvent;const events=native.getCoalescedEvents?.()??[];
+    for(const p of events.length?events:[native])active.current.stroke.points.push(point(p,e.currentTarget));
+    schedule();
+  };
+  const finish=(e:ReactPointerEvent<HTMLCanvasElement>,commit:boolean)=>{
+    const a=active.current;if(!a||a.pointerId!==e.pointerId)return;
+    if(commit){
+      const last=point(e.nativeEvent,e.currentTarget),previous=a.stroke.points.at(-1);
+      if(previous&&(previous.x!==last.x||previous.y!==last.y))a.stroke.points.push({...last,pressure:previous.pressure});
+      history.current=appendStroke(history.current,a.stroke);
+    }
+    active.current=null;setDrawing(false);
+    if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
+    refresh();
+  };
+  return <section className="ink-panel">
+    <div className="section-heading"><div><h2>Handwriting test</h2><p>Solve 3x + 7 = 22, or draw anything on the test canvas.</p></div><span className="tag">Synthetic activity</span></div>
+    <div className="toolbar" role="group" aria-label="Drawing tools">
+      <button disabled={drawing} aria-pressed={tool==="pen"} onClick={()=>setTool("pen")}>Pen</button>
+      <button disabled={drawing} aria-pressed={tool==="eraser"} onClick={()=>setTool("eraser")}>Eraser</button>
+      <label>Colour <select disabled={drawing} value={color} onChange={e=>setColor(e.target.value)}><option value="#2454a5">Blue</option><option value="#222222">Black</option><option value="#bd303c">Red</option></select></label>
+      <label>Width <select disabled={drawing} value={width} onChange={e=>setWidth(Number(e.target.value))}><option value={2}>Fine</option><option value={3}>Medium</option><option value={5}>Thick</option></select></label>
+      <button disabled={drawing||!counts.strokes} onClick={()=>{history.current=undo(history.current);refresh();}}>Undo</button>
+      <button disabled={drawing||!counts.redo} onClick={()=>{history.current=redo(history.current);refresh();}}>Redo</button>
+      <button disabled={drawing||!counts.strokes} onClick={()=>{history.current=emptyHistory();refresh();}}>Clear</button>
+    </div>
+    <div className="toolbar secondary">
+      <label>Paper <select value={paper} onChange={e=>setPaper(e.target.value as typeof paper)}><option value="grid">Squared</option><option value="lined">Lined</option><option value="blank">Blank</option></select></label>
+      <label><input type="checkbox" checked={penOnly} disabled={drawing} onChange={e=>setPenOnly(e.target.checked)}/> Stylus only (ignore touch and mouse)</label>
+    </div>
+    <div className={"paper "+paper}>
+      <canvas ref={canvas} aria-label="Handwriting test area. Use a pen, mouse or touch to draw." onPointerDown={down} onPointerMove={move} onPointerUp={e=>finish(e,true)} onPointerCancel={e=>finish(e,false)} onLostPointerCapture={e=>{if(active.current?.pointerId===e.pointerId){active.current=null;setDrawing(false);refresh();}}}/>
+    </div>
+    <div className="canvas-status" aria-live="polite"><span>Input: {input}</span><span>Strokes: {counts.strokes}</span><span>Temporary session — not submitted or saved</span></div>
+  </section>;
+}
