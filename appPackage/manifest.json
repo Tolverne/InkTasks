@@ -1,0 +1,49 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.17/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.17",
+  "version": "0.0.2",
+  "id": "a2d66118-77b9-4f81-8dc4-6e97b56cf330",
+  "developer": {
+    "name": "Ink Tasks",
+    "websiteUrl": "https://tolverne.github.io/InkTasks/",
+    "privacyUrl": "https://tolverne.github.io/InkTasks/privacy.html",
+    "termsOfUseUrl": "https://tolverne.github.io/InkTasks/terms.html"
+  },
+  "name": {
+    "short": "Ink Tasks",
+    "full": "Ink Tasks — Classroom Handwriting"
+  },
+  "description": {
+    "short": "Stylus-first classroom activity test",
+    "full": "Development preview of a handwriting canvas for classroom activities. Synthetic data only; no authentication, real assignments, or student storage in this version."
+  },
+  "icons": {
+    "outline": "outline.png",
+    "color": "color.png"
+  },
+  "accentColor": "#50528C",
+  "staticTabs": [
+    {
+      "entityId": "ink-tasks-personal",
+      "name": "Ink Tasks",
+      "contentUrl": "https://tolverne.github.io/InkTasks/",
+      "websiteUrl": "https://tolverne.github.io/InkTasks/",
+      "scopes": [
+        "personal"
+      ]
+    }
+  ],
+  "configurableTabs": [
+    {
+      "configurationUrl": "https://tolverne.github.io/InkTasks/?mode=config",
+      "canUpdateConfiguration": true,
+      "scopes": [
+        "team"
+      ]
+    }
+  ],
+  "permissions": [],
+  "validDomains": [
+    "tolverne.github.io"
+  ]
+}
