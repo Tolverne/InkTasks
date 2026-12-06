@@ -1,0 +1,41 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {releaseAttempt,undoTurnIn,releasesFor} from "../src/domain/releases.ts";
+import {saveAnswers,submit} from "../src/domain/rules.ts";
+import {mergeQuestionMark,questionMark,progress} from "../src/marking/rules.ts";
+const activity={id:"a",questions:[{id:"q1",maxPoints:2},{id:"q2",maxPoints:3}]};
+const stroke={id:"s",tool:"pen",color:"#2454a5",width:3,points:[{x:.3,y:.4,pressure:.5}]};
+const red={...stroke,id:"r",color:"#bd303c"};
+const sub=()=>({schemaVersion:1,id:"s1",activityId:"a",studentId:"student-a",revision:2,status:"submitted",answers:[{questionId:"q1",strokes:[stroke]}]});
+const mark=(s,complete=true)=>({schemaVersion:1,submissionId:s.id,submissionRevision:s.revision,overallFeedback:"",marks:[{questionId:"q1",points:2,feedback:"Good",annotations:[red]},...(complete?[{questionId:"q2",points:0,feedback:"Blank",annotations:[]}]:[])]});
+const now="2026-01-01T00:00:00Z";
+test("return requires complete marks, including zero; retains distinct immutable ink",()=>{
+  const s=sub();assert.throws(()=>releaseAttempt(activity,s,mark(s,false),2,"returned","",now),/every question/);
+  const m=mark(s),r=releaseAttempt(activity,s,m,2,"returned","Overall",now);
+  assert.equal(r.submission.status,"returned");assert.equal(r.submission.revision,3);
+  assert.deepEqual(r.release.submission.answers,s.answers);
+  assert.deepEqual(r.release.marking.marks[0].annotations,[red]);
+  m.marks[0].annotations[0].color="#000000";assert.equal(r.release.marking.marks[0].annotations[0].color,"#bd303c");
+  assert.equal(r.release.marking.overallFeedback,"Overall");
+  assert.throws(()=>saveAnswers(activity,r.submission,[],3),/locked/);
+  const row={submission:r.submission,history:[r.release]};assert.equal(questionMark(row,"q2").points,0);
+  assert.deepEqual(progress({activity,rows:[row]}),{submitted:1,assigned:1,marked:2,possible:2,complete:1});
+});
+test("revision reopens original answers and resubmission starts fresh; old release remains separate",()=>{
+  const s=sub();assert.throws(()=>releaseAttempt(activity,s,undefined,2,"revisionRequested"," ",now),/instructions/);
+  const r=releaseAttempt(activity,s,mark(s,false),2,"revisionRequested","Try again",now);
+  assert.equal(r.submission.status,"revisionRequested");
+  assert.deepEqual(r.submission.answers,s.answers);
+  const saved=saveAnswers(activity,r.submission,[],3),resub=submit(saved,4,now);
+  assert.equal(resub.revision,5);assert.equal(resub.status,"submitted");
+  assert.equal(questionMark({submission:resub,history:[r.release]},"q1"),undefined);
+  assert.equal(releasesFor([r.release],resub).length,1);assert.equal(r.release.submission.answers.length,1);
+  assert.equal(releasesFor([r.release],{...resub,studentId:"student-b"}).length,0);
+  assert.throws(()=>mergeQuestionMark(activity,resub,undefined,2,0,mark(s).marks[0]),/Stale submission/);
+});
+test("undo submission allowed only before marking; stale and returned states rejected",()=>{
+  assert.throws(()=>undoTurnIn(sub(),2,true),/Marking has started/);
+  assert.throws(()=>undoTurnIn(sub(),1,false),/Stale/);
+  assert.throws(()=>undoTurnIn({...sub(),status:"returned"},2,false),/Only submitted/);
+  const s=undoTurnIn(sub(),2,false);assert.equal(s.status,"working");assert.equal(s.revision,3);assert.deepEqual(s.answers,sub().answers);
+});

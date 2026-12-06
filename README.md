@@ -2,6 +2,9 @@
 
 A lightweight stylus-first assignment extension for Microsoft Teams classrooms.
 
+## M1.4–M1.5 — Teacher ink and returned work
+Annotate submitted ink on a protected overlay, save with marks, return complete grades, request revisions and review released attempt history. Students can undo submission before marking starts. All local, synthetic-only. See [feedback and revision guide](docs/m1.4-m1.5-feedback.md).
+
 ## M1.3 — Teacher marking
 Teacher > Mark work opens the published activity list and marking matrix. Review submitted ink, mark by question or student, save question marks and comments, view totals and progress. Private local drafts only; returning work follows later. See [M1.3 guide](docs/m1.3-marking.md).
 
