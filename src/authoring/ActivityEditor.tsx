@@ -19,18 +19,19 @@ function StudentQuestion({q,index,blob}:{q:Question;index:number;blob?:Blob}){
     <InkCanvas settings={q.canvas} background={q.image?.placement==="background"&&url?{url,alt:q.image.alt}:undefined} compact/>
   </article>;
 }
-function QuestionEditor({q,index,count,record,edit,report,locked}:{q:Question;index:number;count:number;record:ActivityRecord;edit:(fn:(r:ActivityRecord)=>ActivityRecord)=>void;report:(s:string)=>void;locked:boolean}){
+function QuestionEditor({q,index,count,record,edit,report,locked,onUploadBusy}:{q:Question;index:number;count:number;record:ActivityRecord;edit:(fn:(r:ActivityRecord)=>ActivityRecord)=>void;report:(s:string)=>void;locked:boolean;onUploadBusy:(busy:boolean)=>void}){
   const url=useImageUrl(q.image?record.images[q.image.assetId]:undefined);
   const update=(patch:Partial<Omit<Question,"id">>)=>edit(r=>changeQuestion(r,q.id,patch));
   async function upload(e:ChangeEvent<HTMLInputElement>){
     const file=e.target.files?.[0];e.target.value="";if(!file)return;
+    onUploadBusy(true);
     try{
       validateImage(file);
       const bitmap=await createImageBitmap(file);
       const pixels=bitmap.width*bitmap.height;bitmap.close();
       if(pixels>24_000_000)throw Error("Image exceeds 24 megapixels.");
       edit(r=>attachImage(r,q.id,file));
-    }catch(err){report(String(err));}
+    }catch(err){report(String(err));}finally{onUploadBusy(false);}
   }
   return <fieldset disabled={locked} className="question-editor">
     <legend>Question {index+1}</legend>
@@ -78,7 +79,7 @@ export function ActivityEditor({library}:{library:ActivityLibrary}){
     setBusy(true);setError("");
     try{await library.remove(r.activity.id);setRecords(rows=>rows.filter(x=>x.activity.id!==r.activity.id));if(current?.activity.id===r.activity.id){setCurrent(null);setDirty(false);setPreview(false);}setMessage("Draft deleted.");}catch(e){report(String(e));}finally{setBusy(false);}
   }
-  const copy=()=>{if(!current||!canLeave())return;setCurrent(duplicateActivity(current));setDirty(true);setPreview(false);setMessage("");setError("");};
+  const copy=()=>{if(!current||busy||(dirty&&!window.confirm("Duplicate the current unsaved version? The original unsaved changes will not be saved.")))return;setCurrent(duplicateActivity(current));setDirty(true);setPreview(false);setMessage("");setError("");};
   const published=current?.activity.status==="published";
   const points=current?totalPoints(current.activity):0;
   const content=current&&preview?previewContent(current):null;
@@ -94,7 +95,7 @@ export function ActivityEditor({library}:{library:ActivityLibrary}){
       {content?<div><h2>{content.activity.title||"Untitled activity"}</h2>{content.activity.questions.map((q,i)=><StudentQuestion key={q.id} q={q} index={i} blob={q.image?content.images[q.image.assetId]:undefined}/>)}<p>Preview only — handwriting here is not saved or submitted.</p></div>:<>
         <fieldset disabled={published||busy} className="activity-fields"><label>Activity title<input value={current.activity.title} onChange={e=>{const title=e.target.value;edit(r=>({...r,activity:{...r.activity,title}}));}} placeholder="e.g. Linear equations practice"/></label>
         <label>Due date and time (optional, local time)<input type="datetime-local" value={current.activity.dueAt?new Date(Date.parse(current.activity.dueAt)-new Date(current.activity.dueAt).getTimezoneOffset()*60000).toISOString().slice(0,16):""} onChange={e=>{const value=e.target.value;edit(r=>({...r,activity:{...r.activity,dueAt:value?new Date(value).toISOString():undefined}}));}}/></label></fieldset>
-        {current.activity.questions.map((q,i)=><QuestionEditor key={q.id} q={q} index={i} count={current.activity.questions.length} record={current} edit={edit} report={report} locked={published||busy}/>)}
+        {current.activity.questions.map((q,i)=><QuestionEditor key={q.id} q={q} index={i} count={current.activity.questions.length} record={current} edit={edit} report={report} locked={published||busy} onUploadBusy={setBusy}/>)}
         {!published&&<button disabled={busy} onClick={()=>edit(r=>({...r,activity:{...r.activity,questions:[...r.activity.questions,newQuestion()]}}))}>+ Add question</button>}
       </>}
       {!published&&<div className="editor-footer"><button disabled={busy} onClick={()=>void persist()}>Save draft</button><button className="primary" disabled={busy} onClick={()=>void persist(true)}>Publish locally</button></div>}
