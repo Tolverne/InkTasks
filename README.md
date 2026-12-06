@@ -1,5 +1,8 @@
 # Ink Tasks
 
+## M0.3a — Microsoft discovery foundation
+Read-only Microsoft Graph client, MSAL sign-in adapter and class discovery simulator. Public deployment stays synthetic. See [setup and test guide](docs/m0.3a-microsoft.md) before enabling live diagnostics on an approved host.
+
 A lightweight stylus-first assignment extension for Microsoft Teams classrooms.
 
 ## M1.6 — Classroom usability
