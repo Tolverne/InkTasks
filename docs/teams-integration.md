@@ -24,3 +24,5 @@ Approved custom Teams app sideloading or internal distribution; single-tenant En
 M0.1 makes no Graph calls. M0.2 tests package/install; M0.3–M0.5 verify the precise API permissions, endpoints, hosting and launch behavior before real student data is used.
 
 M0.4a: see [mock native assignments](m0.4a-assignments.md). Graph writes remain disabled for live sessions. The app must be installed in the class team before attaching a Teams app resource.
+
+M0.5a implements the mock round trip and candidate file/outcome API contracts. [Live acceptance and unresolved security assumptions](m0.5a-roundtrip.md). No live write scope changes.

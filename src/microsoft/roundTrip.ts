@@ -12,7 +12,8 @@ import {AssignmentWorkflow,newLink,MOCK_APP_BASE} from "./assignments.ts";
 import {mockAssignmentService} from "./mockAssignments.ts";
 import {mockRoundTripService} from "./mockRoundTrip.ts";
 import type {RoundTripFault} from "./mockRoundTrip.ts";
-import {jsonBlob,readJson,targetStatus,GraphError} from "./education.ts";
+import {jsonBlob,readJson,targetStatus} from "./education.ts";
+import {GraphError} from "./graph.ts";
 import type {FileStore,Action,AssignmentRef,EducationApi,StoredFile} from "./education.ts";
 
 type Manifest={schemaVersion:1;ref:AssignmentRef;activity:Activity;assets:Record<string,string>};
@@ -24,7 +25,8 @@ async function ensureFile(store:FileStore,folder:string,name:string,blob:Blob):P
  const current=await store.find(folder,name);
  if(!current)return store.put(folder,name,blob,null);
  const old=await store.read(current);
- if(old.size!==blob.size||!same([...new Uint8Array(await old.arrayBuffer())],[...new Uint8Array(await blob.arrayBuffer())]))throw Error("Immutable file differs: "+name);
+ const a=new Uint8Array(await old.arrayBuffer()),b=new Uint8Array(await blob.arrayBuffer());
+ if(a.length!==b.length||a.some((v,i)=>v!==b[i]))throw Error("Immutable file differs: "+name);
  return current;
 }
 async function required<T>(store:FileStore,folder:string,name:string):Promise<T>{
