@@ -1,12 +1,14 @@
 import type { ActivityLibrary,ActivityRecord } from "../authoring/drafts.ts";
 import { cleanRecord } from "../authoring/drafts.ts";
 
-const DB="ink-tasks-local-v1", STORE="activities";
-function openDatabase():Promise<IDBDatabase>{
+const DB="ink-tasks-local-v1";
+export const ACTIVITIES="activities",SUBMISSIONS="submissions";
+const STORE=ACTIVITIES;
+export function openDatabase():Promise<IDBDatabase>{
   return new Promise((resolve,reject)=>{
-    const req=indexedDB.open(DB,1);
-    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE,{keyPath:"activity.id"});};
-    req.onsuccess=()=>resolve(req.result);
+    const req=indexedDB.open(DB,2);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(STORE))req.result.createObjectStore(STORE,{keyPath:"activity.id"});if(!req.result.objectStoreNames.contains(SUBMISSIONS))req.result.createObjectStore(SUBMISSIONS,{keyPath:"id"});};
+    req.onsuccess=()=>{req.result.onversionchange=()=>req.result.close();resolve(req.result);};
     req.onerror=()=>reject(req.error??Error("Could not open activity library."));
     req.onblocked=()=>reject(Error("Activity library upgrade blocked. Close other Ink Tasks tabs."));
   });

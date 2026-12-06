@@ -1,6 +1,10 @@
-import { useEffect,useState } from "react";
+import { useEffect,useMemo,useState } from "react";
 import { createRoot } from "react-dom/client";
 import { runDemo } from "./demo.ts";
+import { StudentWorkspace } from "./student/StudentWorkspace.tsx";
+import { demoStudents } from "./student/port.ts";
+import type { DemoStudentId } from "./student/port.ts";
+import { browserStudent } from "./adapters/browserStudents.ts";
 import { ActivityEditor } from "./authoring/ActivityEditor.tsx";
 import { browserLibrary } from "./adapters/browserLibrary.ts";
 import { InkCanvas } from "./ink/InkCanvas.tsx";
@@ -12,17 +16,22 @@ function App(){
   const [host,setHost]=useState<HostState>();
   const [steps,setSteps]=useState<string[]>([]);
   const [error,setError]=useState("");
+  const [actor,setActor]=useState<"teacher"|DemoStudentId>("teacher");
+  const [blocked,setBlocked]=useState(false);
+  const port=useMemo(()=>actor==="teacher"?null:browserStudent(actor),[actor]);
   const config=new URLSearchParams(location.search).get("mode")==="config";
   useEffect(()=>connectHost(setHost),[]);
   useEffect(()=>{document.documentElement.dataset.theme=host?.theme??"default";},[host?.theme]);
   const label=!host?"Checking Teams connection…":host.kind==="teams"?"Teams SDK connected":host.kind==="browser"?"Standalone browser":"Teams connection unavailable";
-  return <main><header><span>INK TASKS</span><small>M1.1 · Teacher authoring</small></header>
+  return <main><header><span>INK TASKS</span><small>M1.2 · Student answering</small></header>
     <div className="section-heading"><div><h1>{config?"Add Ink Tasks":"Handwritten classroom assignments"}</h1><p>Test version. Use synthetic work only — no school accounts or student submissions are accessed.</p></div><span className="tag" role="status">{label}</span></div>
     {config?<section><h2>Classroom tab setup</h2><p>{host?.configurationReady?"Ready. Select Save in Teams to add this test canvas to the channel.":!host?"Connecting to Teams…":"Open this configuration page from the Teams Add a tab dialog. If Save is unavailable, check your custom app policy and host connection."}</p></section>:<>
-    <ActivityEditor library={browserLibrary}/>
+    <section className="identity-bar"><label>Simulated classroom identity <select value={actor} disabled={blocked} onChange={e=>setActor(e.target.value as typeof actor)}><option value="teacher">Teacher</option>{demoStudents.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><span className="tag">Local test only</span></section>
+    <div hidden={actor!=="teacher"}><ActivityEditor library={browserLibrary}/></div>
+    {port&&<StudentWorkspace key={actor} port={port} name={demoStudents.find(s=>s.id===actor)!.name} onBlock={setBlocked}/>}
     <details><summary>Handwriting test (M0.2)</summary><InkCanvas/></details>
     <details><summary>Run M0.1 local lifecycle test</summary><p>Simulates draft, publish, submit, mark and return. No native assignment is created.</p><button className="primary" onClick={async()=>{setError("");try{setSteps(await runDemo());}catch(e){setSteps([]);setError(String(e));}}}>Run local workflow</button><ol aria-live="polite">{steps.map(s=><li key={s}>{s}</li>)}</ol>{error&&<p role="alert">{error}</p>}</details>
-    <footer>Ink Tasks M1.1 · Authentication and native assignments follow in M0.3–M0.5. <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></footer>
+    <footer>Ink Tasks M1.2 · Authentication and native assignments follow in M0.3–M0.5. <a href="./privacy.html">Privacy</a> · <a href="./terms.html">Terms</a></footer>
     </>}
   </main>;
 }
