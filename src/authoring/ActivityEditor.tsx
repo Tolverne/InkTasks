@@ -47,7 +47,7 @@ function QuestionEditor({q,index,count,record,edit,report,locked,onUploadBusy}:{
     <legend>Question {index+1}</legend>
     <div className="question-actions"><button onClick={()=>edit(r=>moveQuestion(r,q.id,-1))} disabled={index===0}>Move up</button><button onClick={()=>edit(r=>moveQuestion(r,q.id,1))} disabled={index===count-1}>Move down</button><button onClick={()=>edit(r=>duplicateQuestion(r,q.id))}>Duplicate question</button><button onClick={()=>{if(window.confirm("Remove this question?"))edit(r=>removeQuestion(r,q.id));}}>Remove</button></div>
     <label>Question text<textarea value={q.prompt} rows={3} onChange={e=>update({prompt:e.target.value})} placeholder="Enter a question or instructions…"/><small>Use <code>{String.raw`\(x^2\)`}</code> for inline maths or <code>{String.raw`\[x^2\]`}</code> for display maths.</small></label>
-    {!!q.prompt&&<details className="formula-preview"><summary>Rendered question preview</summary><MathText text={q.prompt}/></details>
+    {!!q.prompt&&<details className="formula-preview"><summary>Rendered question preview</summary><MathText text={q.prompt}/></details>}
     <div className="editor-grid">
       <label>Marks<input type="number" min="0" step="0.5" value={Number.isFinite(q.maxPoints)?q.maxPoints:""} onChange={e=>update({maxPoints:e.target.value===""?NaN:Number(e.target.value)})}/></label>
       <label>Working space<select value={q.canvas.height} onChange={e=>update({canvas:{...q.canvas,height:Number(e.target.value)}})}>{[150,300,450,600,900].map((h,i)=><option key={h} value={h}>{["Small","Medium","Large","Extra large","Full page"][i]} ({h}px)</option>)}</select></label>
