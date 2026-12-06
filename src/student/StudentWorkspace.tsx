@@ -1,6 +1,7 @@
 import { useEffect,useMemo,useRef,useState } from "react";
 import type { Question,Stroke,QuestionMark } from "../domain/models.ts";
 import { awardedPoints,totalPoints } from "../domain/rules.ts";
+import { MathText } from "../math/MathText.tsx";
 import { InkCanvas } from "../ink/InkCanvas.tsx";
 import { AnswerSession,editable } from "./session.ts";
 import type { AssignedActivity,StudentPort } from "./port.ts";
@@ -12,11 +13,11 @@ function QuestionView({q,index,blob,strokes,onChange,onDrawingChange,locked,mark
   useEffect(()=>{if(!blob){setUrl(undefined);return;}const u=URL.createObjectURL(blob);setUrl(u);return()=>URL.revokeObjectURL(u);},[blob]);
   return <article className="preview-question">
     <div className="section-heading"><h3>Question {index+1}</h3><span>{q.maxPoints} marks</span></div>
-    <p className="prompt">{q.prompt}</p>
+    <MathText text={q.prompt}/>
     {q.image?.placement==="above"&&url&&<img className="question-image" src={url} alt={q.image.alt}/>}
     <InkCanvas settings={q.canvas} background={q.image?.placement==="background"&&url?{url,alt:q.image.alt}:undefined}
       compact baseStrokes={mark?strokes:undefined} initialStrokes={mark?mark.annotations:strokes} onChange={onChange} onDrawingChange={onDrawingChange} readOnly={locked}/>
-    {mark&&<div className="released-feedback"><strong>{mark.points}/{q.maxPoints} marks</strong>{mark.feedback&&<p>{mark.feedback}</p>}</div>}
+    {mark&&<div className="released-feedback"><strong>{mark.points}/{q.maxPoints} marks</strong>{mark.feedback&&<MathText text={mark.feedback}/>}</div>}
   </article>;
 }
 function AnswerScreen({assigned,port,onBack,onBlock}:{assigned:AssignedActivity;port:StudentPort;onBack:()=>void;onBlock:(v:boolean)=>void}){

@@ -2,6 +2,9 @@
 
 A lightweight stylus-first assignment extension for Microsoft Teams classrooms.
 
+## M1.6 — Classroom usability
+Math notation with KaTeX, paste diagrams, quick-add question lines, duplicate questions and saved activities, search/filter, marking shortcuts, selective bulk return. See [M1.6 guide](docs/m1.6-usability.md).
+
 ## M1.4–M1.5 — Teacher ink and returned work
 Annotate submitted ink on a protected overlay, save with marks, return complete grades, request revisions and review released attempt history. Students can undo submission before marking starts. All local, synthetic-only. See [feedback and revision guide](docs/m1.4-m1.5-feedback.md).
 
