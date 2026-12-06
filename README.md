@@ -2,6 +2,9 @@
 
 A lightweight stylus-first assignment extension for Microsoft Teams classrooms.
 
+## M1.2 — Student answering
+Switch between Teacher and three simulated students. Published activities open with individual canvases, serialized autosave, resume and direct submission locking. Existing M1.1 activities are preserved; data stays in this browser's IndexedDB. See [M1.2 test guide](docs/m1.2-student.md).
+
 ## M1.1 — Teacher activity editor
 Create, save, reopen, preview and locally publish synthetic activities with diagrams, marks and private marking notes. See [M1.1 authoring guide](docs/m1.1-authoring.md). Drafts and published snapshots are stored in browser IndexedDB; not synced or backed up. The Teams canvas test remains available below the editor.
 
