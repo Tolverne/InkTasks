@@ -1,6 +1,6 @@
 # Microsoft 365 integration plan
 
-Design candidates, not tenant-tested implementation.
+Design candidates, not tenant-tested implementation. M0.3a adds the read-only discovery foundation; see [setup guide](m0.3a-microsoft.md). Only User.Read and EduRoster.ReadBasic are requested by discovery; write permissions are deferred.
 
 ## Admin prerequisites
 Approved custom Teams app sideloading or internal distribution; single-tenant Entra registration; test class and dummy teacher/student accounts; approved HTTPS host. Delegated Graph permissions only initially: User.Read, EduRoster.ReadBasic, EduAssignments.ReadWrite (includes basic capabilities), candidate Files.ReadWrite subject to actual assignment folder access requirements. Admin consent and role restrictions must be verified. Do not request broad Sites.ReadWrite.All by default. No client secret in SPA. Evaluate TeamsJS + MSAL nested app authentication and host support; fall back to approved auth flow/backend if necessary.
