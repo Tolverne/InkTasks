@@ -13,7 +13,7 @@ Parallel development: M1.x synthetic application features can proceed while the 
 | M1.2 Answering | Stylus/mouse, pressure, eraser, undo, resize-safe ink, autosave and restore; explicit save error |
 | M1.3 Marking | Question-first and student-first navigation, progress, per-question grades/comments, complete total |
 | M1.4 Annotation | Independent teacher ink layer, feedback view, original work unchanged |
-| M1.5 Revisions | Native undo/resubmit/reassign reconciliation, feedback release, retry and multi-device conflict handling |
+| M1.5 Revisions | Local undo/resubmit/reassign, feedback release, released attempt history and conflict handling; native reconciliation is part of M0.5 |
 | M2 Classroom pilot | School-approved deployment, accessibility/device tests, storage/privacy review, teacher/student acceptance |
 
 M0.5 is a go/no-go gate. If native resource launching or delegated storage is unavailable, document fallback and seek approval before changing product design.
