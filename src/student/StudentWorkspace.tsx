@@ -52,7 +52,7 @@ function AnswerScreen({assigned,port,onBack,onBlock}:{assigned:AssignedActivity;
       onChange={strokes=>session.edit(q.id,strokes)}
       onDrawingChange={v=>{if(v)activeQuestions.current.add(q.id);else activeQuestions.current.delete(q.id);setDrawing(activeQuestions.current.size>0);}}/>)}
     {notice&&<p role="status">{notice}</p>}
-    <div className="editor-footer">{editable(state.submission)?<><span className="muted">Completed strokes save automatically. Blank answers are allowed.</span><button className="primary" disabled={drawing||state.submitting} onClick={()=>void submit()}>Submit assignment</button></>:<p>Submitted work is read-only. Teacher marking will follow in M1.3.</p>}</div>
+    <div className="editor-footer">{editable(state.submission)?<><span className="muted">Completed strokes save automatically. Blank answers are allowed.</span><button className="primary" disabled={drawing||state.submitting} onClick={()=>void submit()}>Submit assignment</button></>:<p>Submitted work is read-only. Teacher marks are private until returned (returning work follows in M1.5).</p>}</div>
   </section>;
 }
 export function StudentWorkspace({port,name,onBlock}:{port:StudentPort;name:string;onBlock:(v:boolean)=>void}){

@@ -2,6 +2,9 @@
 
 A lightweight stylus-first assignment extension for Microsoft Teams classrooms.
 
+## M1.3 — Teacher marking
+Teacher > Mark work opens the published activity list and marking matrix. Review submitted ink, mark by question or student, save question marks and comments, view totals and progress. Private local drafts only; returning work follows later. See [M1.3 guide](docs/m1.3-marking.md).
+
 ## M1.2 — Student answering
 Switch between Teacher and three simulated students. Published activities open with individual canvases, serialized autosave, resume and direct submission locking. Existing M1.1 activities are preserved; data stays in this browser's IndexedDB. See [M1.2 test guide](docs/m1.2-student.md).
 
