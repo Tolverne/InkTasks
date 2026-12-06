@@ -29,13 +29,19 @@ export class GraphClient{
     if(!this.writes)throw Error("Graph writes disabled");
     return this.request("POST",path,scopes,body,signal);
   }
-  private async request(method:"GET"|"POST",path:string,scopes:readonly string[],body?:unknown,signal?:AbortSignal):Promise<unknown>{
+  async patch(path:string,scopes:readonly string[],body:unknown,signal?:AbortSignal):Promise<unknown>{
+    if(!this.writes)throw Error("Graph writes disabled");return this.request("PATCH",path,scopes,body,signal);
+  }
+  async putFile(path:string,scopes:readonly string[],body:Blob,etag?:string,signal?:AbortSignal):Promise<unknown>{
+    if(!this.writes)throw Error("Graph writes disabled");return this.request("PUT",path,scopes,body,signal,etag);
+  }
+  private async request(method:"GET"|"POST"|"PATCH"|"PUT",path:string,scopes:readonly string[],body?:unknown,signal?:AbortSignal,etag?:string):Promise<unknown>{
     const url=graphUrl(path); // validate before obtaining a bearer token
     const accessToken=await this.token(scopes);
     if(!accessToken)throw Error("Microsoft sign-in required.");
     const timeout=AbortSignal.timeout(20000);
     const combined=signal?AbortSignal.any([signal,timeout]):timeout;
-    const res=await this.transport(url.href,{method,headers:{Authorization:"Bearer "+accessToken,Accept:"application/json",...(body===undefined?{}:{"Content-Type":"application/json"})},body:body===undefined?undefined:JSON.stringify(body),redirect:"error",cache:"no-store",credentials:"omit",signal:combined});
+    const res=await this.transport(url.href,{method,headers:{Authorization:"Bearer "+accessToken,Accept:"application/json",...(body===undefined?{}:{"Content-Type":body instanceof Blob?body.type||"application/octet-stream":"application/json"}),...(etag?{"If-Match":etag}:{})},body:body===undefined?undefined:body instanceof Blob?body:JSON.stringify(body),redirect:"error",cache:"no-store",credentials:"omit",signal:combined});
     if(!res.ok)throw new GraphError(res.status,res.headers.get("Retry-After"));
     return res.status===204?undefined:res.json();
   }
