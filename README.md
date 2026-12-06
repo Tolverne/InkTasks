@@ -1,5 +1,8 @@
 # Ink Tasks
 
+## M0.5a — Microsoft 365 round trip
+Create a simulated native assignment, upload activity files, switch student/teacher roles, save/submit/mark/return/revise and inspect mock native grades. Uses the existing UI against a mock Graph/file service; no live writes. See [M0.5a guide and tenant acceptance checklist](docs/m0.5a-roundtrip.md).
+
 ## M0.4a — Native assignment simulator
 Create/attach/publish mock Graph assignments from saved local activities, inspect status and recover lost responses. No actual Microsoft writes. See [M0.4a guide](docs/m0.4a-assignments.md).
 
