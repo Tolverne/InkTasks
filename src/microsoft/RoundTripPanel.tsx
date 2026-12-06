@@ -10,14 +10,14 @@ import {createRoundTrip} from "./roundTrip.ts";
 import type {RoundTripFault} from "./mockRoundTrip.ts";
 const faults:RoundTripFault[]=["none","save-conflict","lost-submit","lost-return","lost-reassign","grade-denied","pending-submit"];
 function sample(){
- const r=newDraft("native-roundtrip-sample");r.activity.title="Linear equations — round trip test";
+ const r=newDraft("a00a0000-0000-4000-8000-000000000005");r.activity.title="Linear equations — round trip test";
  r.activity.questions[0].prompt="Solve 3x + 7 = 22.";r.activity.questions[0].maxPoints=2;
  r.notes.byQuestion[r.activity.questions[0].id]="One mark for rearrangement, one for x = 5.";
  return r;
 }
 type Trip=Awaited<ReturnType<typeof createRoundTrip>>;
 export function RoundTripPanel(){
- const [records,setRecords]=useState<ActivityRecord[]>(()=>[sample()]),[selected,setSelected]=useState("native-roundtrip-sample");
+ const [records,setRecords]=useState<ActivityRecord[]>(()=>[sample()]),[selected,setSelected]=useState("a00a0000-0000-4000-8000-000000000005");
  const [trip,setTrip]=useState<Trip>(),[actor,setActor]=useState<"teacher"|DemoStudentId>("teacher");
  const [busy,setBusy]=useState(false),[blocked,setBlocked]=useState(false),[error,setError]=useState("");
  const [gradebook,setGradebook]=useState<Awaited<ReturnType<Trip["gradebook"]>>>([]),[trace,setTrace]=useState<string[]>([]);
