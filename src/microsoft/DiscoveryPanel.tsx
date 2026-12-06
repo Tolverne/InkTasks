@@ -16,7 +16,7 @@ function safeError(e:unknown){
 }
 export function DiscoveryPanel({host,live=false}:{host:HostState|undefined;live?:boolean}){
   const [scenario,setScenario]=useState<MockScenario>("teacher"),[result,setResult]=useState<Discovery>(),[error,setError]=useState(""),[busy,setBusy]=useState(false),[selected,setSelected]=useState("");
-  const session=useRef<DiscoverySession>(),controller=useRef<AbortController>(),mounted=useRef(true);
+  const session=useRef<DiscoverySession|undefined>(undefined),controller=useRef<AbortController|undefined>(undefined),mounted=useRef(true);
   let config:MicrosoftConfig|undefined,configError="";
   if(live){try{config=parseMicrosoftConfig(import.meta.env,location.href);}catch(e){configError=String(e);}}
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;controller.current?.abort();void session.current?.disconnect();};},[]);
